@@ -1,0 +1,98 @@
+{
+ "shots": [
+  "01_dashboard_idle.png",
+  "02_normal_journey.png",
+  "03_distress_checkin_prompt.png",
+  "04_duress_pin_decoy_armed.png",
+  "05_false_alarm_cancelled.png",
+  "06_dispatched_delivered.png",
+  "07_acknowledged.png",
+  "08_offline_queued_pending.png",
+  "09_reconnected_synced.png",
+  "10_vault_verified.png",
+  "11_tamper_detected.png",
+  "12_incident_report.png",
+  "13_mobile_idle.png",
+  "14_mobile_distress.png"
+ ],
+ "layout": [
+  {
+   "shot": "01_dashboard_idle.png",
+   "overflowX": 0,
+   "badCount": 0,
+   "bad": []
+  },
+  {
+   "shot": "02_normal_journey.png",
+   "overflowX": 0,
+   "badCount": 0,
+   "bad": []
+  },
+  {
+   "shot": "03_distress_checkin_prompt.png",
+   "overflowX": 0,
+   "badCount": 0,
+   "bad": []
+  },
+  {
+   "shot": "04_duress_pin_decoy_armed.png",
+   "overflowX": 0,
+   "badCount": 0,
+   "bad": []
+  },
+  {
+   "shot": "05_false_alarm_cancelled.png",
+   "overflowX": 0,
+   "badCount": 0,
+   "bad": []
+  },
+  {
+   "shot": "06_dispatched_delivered.png",
+   "overflowX": 0,
+   "badCount": 0,
+   "bad": []
+  },
+  {
+   "shot": "07_acknowledged.png",
+   "overflowX": 0,
+   "badCount": 0,
+   "bad": []
+  },
+  {
+   "shot": "08_offline_queued_pending.png",
+   "overflowX": 0,
+   "badCount": 0,
+   "bad": []
+  },
+  {
+   "shot": "09_reconnected_synced.png",
+   "overflowX": 0,
+   "badCount": 0,
+   "bad": []
+  },
+  {
+   "shot": "10_vault_verified.png",
+   "overflowX": 0,
+   "badCount": 0,
+   "bad": []
+  },
+  {
+   "shot": "11_tamper_detected.png",
+   "overflowX": 0,
+   "badCount": 0,
+   "bad": []
+  },
+  {
+   "shot": "13_mobile_idle.png",
+   "overflowX": 0,
+   "badCount": 0,
+   "bad": []
+  },
+  {
+   "shot": "14_mobile_distress.png",
+   "overflowX": 0,
+   "badCount": 0,
+   "bad": []
+  }
+ ]
+}

@@ -1,0 +1,417 @@
+{
+ "generated_at": "2026-12-24T11:52:30+09:00",
+ "project": "WitnessSeal 1.0.0",
+ "problem_statement": "PS-05 Intelligent Women Safety, Threat Detection and Emergency Evidence Preservation System",
+ "evidence_kind": "all data synthetic; no real recordings, people, locations or emergency services",
+ "assessment": {
+  "model": "witnessseal-ctx-lr-v1",
+  "model_family": "StandardScaler + LogisticRegression (L2, lbfgs)",
+  "features": 10,
+  "seed": 20261224,
+  "threshold": 0.1758,
+  "threshold_rule": "lowest threshold on the validation split with false-positive rate <= 0.5%",
+  "dataset": {
+   "train": 2400,
+   "validation": 1200,
+   "test": 1200,
+   "normal_archetypes": 7,
+   "distress_archetypes": 5,
+   "unit": "one 60-second assessment checkpoint (synthetic)"
+  },
+  "validation": {
+   "n": 1200,
+   "tp": 540,
+   "fp": 3,
+   "tn": 657,
+   "fn": 0,
+   "accuracy": 0.9975,
+   "precision": 0.9945,
+   "recall": 1.0,
+   "f1": 0.9972,
+   "roc_auc": 1.0,
+   "false_positive_rate": 0.00455,
+   "false_negative_rate": 0.0
+  },
+  "test": {
+   "n": 1200,
+   "tp": 599,
+   "fp": 6,
+   "tn": 594,
+   "fn": 1,
+   "accuracy": 0.9942,
+   "precision": 0.9901,
+   "recall": 0.9983,
+   "f1": 0.9942,
+   "roc_auc": 1.0,
+   "false_positive_rate": 0.01,
+   "false_negative_rate": 0.00167
+  },
+  "baseline_rule": {
+   "definition": "flag if audio_event_score >= 0.6 OR route_deviation_m >= 120 m OR checkin_overdue_s >= 120 s",
+   "n": 1200,
+   "tp": 509,
+   "fp": 114,
+   "tn": 486,
+   "fn": 91,
+   "accuracy": 0.8292,
+   "precision": 0.817,
+   "recall": 0.8483,
+   "f1": 0.8324,
+   "roc_auc": 0.8292,
+   "false_positive_rate": 0.19,
+   "false_negative_rate": 0.15167
+  },
+  "stress_perturbation": {
+   "definition": "test features multiplied by log-normal(1, 0.25) noise; is_night / sudden_stop flipped with 5% probability; same threshold",
+   "n": 1200,
+   "tp": 595,
+   "fp": 29,
+   "tn": 571,
+   "fn": 5,
+   "accuracy": 0.9717,
+   "precision": 0.9535,
+   "recall": 0.9917,
+   "f1": 0.9722,
+   "roc_auc": 0.9984,
+   "false_positive_rate": 0.04833,
+   "false_negative_rate": 0.00833
+  },
+  "per_distress_archetype": {
+   "distress_forced_stop": {
+    "label": "Simulated forced stop",
+    "n": 120,
+    "recall": 1.0,
+    "mean_probability": 1.0
+   },
+   "distress_off_route_followed": {
+    "label": "Simulated off-route following",
+    "n": 120,
+    "recall": 0.9917,
+    "mean_probability": 0.983
+   },
+   "distress_audio_event": {
+    "label": "Simulated audio distress event",
+    "n": 120,
+    "recall": 1.0,
+    "mean_probability": 0.986
+   },
+   "distress_missed_checkin": {
+    "label": "Simulated missed check-in",
+    "n": 120,
+    "recall": 1.0,
+    "mean_probability": 0.995
+   },
+   "distress_night_isolated_stop": {
+    "label": "Simulated isolated night stop",
+    "n": 120,
+    "recall": 1.0,
+    "mean_probability": 0.996
+   }
+  },
+  "per_normal_archetype": {
+   "normal_commute": {
+    "label": "Normal commute",
+    "n": 86,
+    "prompt_rate": 0.0,
+    "mean_probability": 0.001
+   },
+   "normal_wait": {
+    "label": "Normal wait (bus stop / lights)",
+    "n": 86,
+    "prompt_rate": 0.0116,
+    "mean_probability": 0.011
+   },
+   "normal_detour": {
+    "label": "Normal detour (road works)",
+    "n": 86,
+    "prompt_rate": 0.0465,
+    "mean_probability": 0.038
+   },
+   "normal_jog": {
+    "label": "Normal jog / run",
+    "n": 86,
+    "prompt_rate": 0.0,
+    "mean_probability": 0.0
+   },
+   "normal_noisy": {
+    "label": "Normal loud street / music",
+    "n": 86,
+    "prompt_rate": 0.0116,
+    "mean_probability": 0.014
+   },
+   "normal_night_walk": {
+    "label": "Normal night walk home",
+    "n": 85,
+    "prompt_rate": 0.0,
+    "mean_probability": 0.001
+   },
+   "normal_gps_signal_loss": {
+    "label": "Normal GPS signal loss",
+    "n": 85,
+    "prompt_rate": 0.0,
+    "mean_probability": 0.002
+   }
+  },
+  "coefficients": [
+   {
+    "feature": "route_deviation_m",
+    "label": "Route deviation",
+    "coefficient": 3.1157
+   },
+   {
+    "feature": "stop_duration_s",
+    "label": "Stationary period",
+    "coefficient": 2.9677
+   },
+   {
+    "feature": "checkin_overdue_s",
+    "label": "Check-in overdue",
+    "coefficient": 2.8923
+   },
+   {
+    "feature": "speed_cv",
+    "label": "Speed variability",
+    "coefficient": 2.0014
+   },
+   {
+    "feature": "accelerometer_peak_g",
+    "label": "Peak acceleration",
+    "coefficient": 1.9062
+   },
+   {
+    "feature": "stationary_fraction",
+    "label": "Share of window stationary",
+    "coefficient": 1.7005
+   },
+   {
+    "feature": "audio_event_score",
+    "label": "On-device audio event score",
+    "coefficient": 1.6415
+   },
+   {
+    "feature": "sudden_stop",
+    "label": "Sudden stop",
+    "coefficient": 0.5896
+   },
+   {
+    "feature": "direction_reversals",
+    "label": "Direction reversals",
+    "coefficient": 0.4275
+   },
+   {
+    "feature": "is_night",
+    "label": "Night-time",
+    "coefficient": 0.2244
+   }
+  ]
+ },
+ "journeys": {
+  "checkpoints_per_journey": 6,
+  "normal_journeys": 200,
+  "distress_journeys": 200,
+  "normal_journey_prompt_rate": 0.055,
+  "distress_journey_detection_rate": 1.0,
+  "mean_prompted_checkpoints_per_normal_journey": 0.055,
+  "mean_prompted_checkpoints_per_distress_journey": 4.01,
+  "note": "A journey is 6 checkpoints; a prompt is only a discreet check-in, never an automatic alert."
+ },
+ "tamper": {
+  "records": 12,
+  "anchors": 2,
+  "pristine_verifications": 20,
+  "pristine_false_alarms": 0,
+  "modes": {
+   "ciphertext_bitflip": {
+    "label": "Flip a ciphertext bit",
+    "trials": 10,
+    "detected": 10,
+    "detection_rate": 1.0,
+    "problem_codes": {
+     "payload_hash_mismatch": 10,
+     "record_hash_mismatch": 10
+    },
+    "decrypt_rejected": 10
+   },
+   "timestamp_edit": {
+    "label": "Edit a timestamp",
+    "trials": 10,
+    "detected": 10,
+    "detection_rate": 1.0,
+    "problem_codes": {
+     "record_hash_mismatch": 10
+    },
+    "decrypt_rejected": null
+   },
+   "meta_edit": {
+    "label": "Edit public metadata",
+    "trials": 10,
+    "detected": 10,
+    "detection_rate": 1.0,
+    "problem_codes": {
+     "record_hash_mismatch": 10
+    },
+    "decrypt_rejected": null
+   },
+   "signature_forge": {
+    "label": "Forge / re-sign with a rogue key",
+    "trials": 10,
+    "detected": 10,
+    "detection_rate": 1.0,
+    "problem_codes": {
+     "signature_invalid": 10
+    },
+    "decrypt_rejected": null
+   },
+   "edit_and_rehash": {
+    "label": "Edit and recompute the hash",
+    "trials": 10,
+    "detected": 10,
+    "detection_rate": 1.0,
+    "problem_codes": {
+     "anchor_merkle_mismatch": 16,
+     "signature_invalid": 10,
+     "chain_break": 8,
+     "anchor_head_mismatch": 5
+    },
+    "decrypt_rejected": null
+   },
+   "delete_record": {
+    "label": "Delete a record",
+    "trials": 10,
+    "detected": 10,
+    "detection_rate": 1.0,
+    "problem_codes": {
+     "seq_mismatch": 51,
+     "ledger_truncated": 10,
+     "chain_break": 8,
+     "anchor_head_mismatch": 6,
+     "anchor_merkle_mismatch": 6
+    },
+    "decrypt_rejected": null
+   },
+   "reorder_records": {
+    "label": "Reorder records",
+    "trials": 10,
+    "detected": 10,
+    "detection_rate": 1.0,
+    "problem_codes": {
+     "seq_mismatch": 20,
+     "chain_break": 20,
+     "anchor_head_mismatch": 10,
+     "anchor_merkle_mismatch": 10
+    },
+    "decrypt_rejected": null
+   },
+   "truncate_tail": {
+    "label": "Truncate the ledger tail",
+    "trials": 10,
+    "detected": 10,
+    "detection_rate": 1.0,
+    "problem_codes": {
+     "ledger_truncated": 10
+    },
+    "decrypt_rejected": null
+   },
+   "replay_old_record": {
+    "label": "Replay an old valid record",
+    "trials": 10,
+    "detected": 10,
+    "detection_rate": 1.0,
+    "problem_codes": {
+     "seq_mismatch": 10,
+     "chain_break": 10,
+     "anchor_head_mismatch": 10,
+     "anchor_merkle_mismatch": 10
+    },
+    "decrypt_rejected": null
+   }
+  },
+  "total_trials": 90,
+  "total_detected": 90,
+  "detection_rate_overall": 1.0,
+  "restored_ok": true,
+  "merkle_inclusion_checks": {
+   "checked": 25,
+   "verified": 25
+  }
+ },
+ "offline": {
+  "scenarios": 200,
+  "messages": 618,
+  "success": 200,
+  "success_rate": 1.0,
+  "lost_or_failed_scenarios": 0,
+  "duplicate_deliveries": 0,
+  "delivered_before_reconnect_scenarios": 0,
+  "queued_while_offline": 618,
+  "transient_retries": 970,
+  "mean_delivery_wait_after_reconnect_s": 1.099,
+  "max_delivery_wait_after_reconnect_s": 1.348,
+  "link_loss": "20% transient packet loss on send attempts"
+ },
+ "latency": {
+  "platform": "Python 3.12.16 · Linux-6.12.123-guest-1.2-x86_64-with-glibc2.41",
+  "note": "Measured on the benchmark machine, not on a phone; absolute numbers will differ on mobile hardware.",
+  "kdf_unlock_ms": {
+   "n": 5,
+   "mean": 20.47,
+   "p95": 20.84
+  },
+  "seal_record_4KiB_ms": {
+   "n": 200,
+   "mean": 0.039,
+   "p95": 0.039
+  },
+  "open_record_4KiB_ms": {
+   "n": 100,
+   "mean": 0.015,
+   "p95": 0.01
+  },
+  "verify_chain_ms": {
+   "records": 200,
+   "total": 15.67,
+   "per_record": 0.0784,
+   "ok": true
+  },
+  "merkle_root_200_ms": {
+   "n": 20,
+   "mean": 0.242
+  },
+  "merkle_proof_build_and_verify_ms": {
+   "n": 20,
+   "mean": 0.498
+  },
+  "ed25519_sign_us": {
+   "n": 200,
+   "mean": 19.39
+  },
+  "ed25519_verify_us": {
+   "n": 200,
+   "mean": 60.68
+  },
+  "aes_gcm_seal_4KiB_us": {
+   "n": 200,
+   "mean": 1.96
+  },
+  "aes_gcm_open_4KiB_us": {
+   "n": 200,
+   "mean": 1.79
+  }
+ },
+ "access": {
+  "unauthorised_recipient_denied": true,
+  "responder_payload_minimal": true,
+  "responder_coarse_distance_m": 122.7,
+  "responder_location_precision_m": 250,
+  "campus_payload_without_location": true,
+  "role_checks_denied": 4,
+  "role_checks_allowed": 5,
+  "wrong_passphrase_attempts": 5,
+  "locked_after_5_failures": true,
+  "locked_6th_attempt_raised": true,
+  "unlocked_after_lock_expiry": true,
+  "auditor_manifest_contains_no_content": true,
+  "access_log_chain_valid": true,
+  "access_log_entries": 19
+ }
+}

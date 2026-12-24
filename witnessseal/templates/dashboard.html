@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WitnessSeal — discreet personal safety with a tamper-evident evidence seal</title>
+<style>
+  :root{
+    --bg:#eef2f9; --card:#ffffff; --ink:#13233c; --muted:#5a6b85; --line:#dce4f0;
+    --accent:#1c4ed8; --accent-soft:#e7eefc; --teal:#0e7c66; --teal-soft:#e1f4ee;
+    --warn:#9a6700; --warn-soft:#fff6df; --bad:#a4161a; --bad-soft:#fdecec; --ok:#0b6b3a; --ok-soft:#e3f5ea;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;line-height:1.45}
+  header.topbar{background:#0f1b33;color:#fff;padding:14px 22px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px;letter-spacing:.2px}
+  .brand .logo{display:inline-flex;width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#2dd4bf,#6366f1);align-items:center;justify-content:center;font-size:16px;color:#0b1530}
+  .brand .tag{font-weight:400;font-size:13px;color:#b9c6de;margin-left:6px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{background:#1d2c4d;border:1px solid #2e4270;color:#dce6fb;padding:5px 11px;border-radius:999px;font-size:12.5px;white-space:nowrap}
+  .chip.ok{background:#0e3b2a;border-color:#1a6b4c;color:#bdf3d8}
+  .chip.warn{background:#4a3505;border-color:#8a6a12;color:#ffe6a6}
+  .chip.bad{background:#4d1418;border-color:#8d2a30;color:#ffc9cc}
+  .chip button{all:unset;cursor:pointer;margin-left:6px;color:#9fd6ff;text-decoration:underline}
+  main{max-width:1400px;margin:0 auto;padding:22px 18px 60px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:0 1px 2px rgba(16,35,70,.05)}
+  .card.wide{grid-column:1/-1}
+  h2{font-size:16px;margin:0 0 4px;display:flex;align-items:center;gap:8px}
+  .step{display:inline-flex;width:22px;height:22px;border-radius:7px;background:var(--accent-soft);color:var(--accent);font-size:12px;align-items:center;justify-content:center;font-weight:700}
+  .sub{color:var(--muted);font-size:12.5px;margin:0 0 10px}
+  h3{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:14px 0 6px}
+  button.btn{font:inherit;cursor:pointer;border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:9px;padding:7px 12px;font-size:13.5px}
+  button.btn:hover{filter:brightness(1.07)}
+  button.btn.ghost{background:#fff;color:var(--accent)}
+  button.btn.teal{background:var(--teal);border-color:var(--teal)}
+  button.btn.red{background:#b42318;border-color:#b42318}
+  button.btn.small{padding:4px 9px;font-size:12px;border-radius:7px}
+  button.btn:disabled{opacity:.45;cursor:not-allowed}
+  .btnrow{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+  .signals{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:8px 0}
+  .signal{background:#f6f8fd;border:1px solid var(--line);border-radius:10px;padding:7px 9px;min-width:0}
+  .signal .s-label{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+  .signal .s-val{display:block;font-size:15px;font-weight:650;word-break:break-word}
+  .meter{height:12px;background:#e8edf6;border-radius:999px;overflow:hidden;margin:6px 0 4px}
+  .meter > div{height:100%;background:linear-gradient(90deg,#2dd4bf,#6366f1);border-radius:999px;width:0}
+  .meter.hot > div{background:linear-gradient(90deg,#f59e0b,#dc2626)}
+  .banner{border-radius:10px;padding:9px 12px;font-size:13.5px;margin:8px 0;border:1px solid var(--line);background:#f7f9fd}
+  .banner.ok{background:var(--ok-soft);border-color:#9ed3b3;color:#0b4d2b}
+  .banner.warn{background:var(--warn-soft);border-color:#eccf7c;color:#6b4a00}
+  .banner.bad{background:var(--bad-soft);border-color:#e7a4a7;color:#7d1114}
+  .banner.info{background:var(--accent-soft);border-color:#b8cbf5;color:#163a96}
+  .phone{border:6px solid #16233a;border-radius:26px;background:#0b1530;color:#dbe7ff;padding:18px 14px;min-height:120px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;margin:8px 0}
+  .phone .screen-msg{font-size:16px;font-weight:600}
+  .phone .screen-note{font-size:12px;color:#9fb2d4;margin-top:6px}
+  .phone .pin-dots{letter-spacing:6px;font-size:20px;margin-bottom:6px}
+  table.tbl{width:100%;border-collapse:collapse;font-size:12.8px}
+  .table-wrap{overflow-x:auto}
+  table.tbl th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);text-align:left;padding:5px 6px;border-bottom:1px solid var(--line)}
+  table.tbl td{padding:5px 6px;border-bottom:1px solid #eef1f8;vertical-align:top;word-break:break-word}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px}
+  .badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:650;white-space:nowrap}
+  .b-queued{background:var(--warn-soft);color:var(--warn);border:1px solid #eccf7c}
+  .b-sent{background:var(--accent-soft);color:var(--accent);border:1px solid #b8cbf5}
+  .b-delivered{background:var(--ok-soft);color:var(--ok);border:1px solid #9ed3b3}
+  .b-acknowledged{background:var(--teal-soft);color:var(--teal);border:1px solid #8fd0be}
+  .b-failed,.b-bad{background:var(--bad-soft);color:var(--bad);border:1px solid #e7a4a7}
+  .b-ok{background:var(--ok-soft);color:var(--ok);border:1px solid #9ed3b3}
+  pre.json{background:#f6f8fd;border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-size:11.5px;white-space:pre-wrap;word-break:break-word;margin:4px 0;max-height:190px;overflow:auto}
+  ul.plain{margin:6px 0 0 18px;padding:0;font-size:13px}
+  ul.plain li{margin:2px 0}
+  .recpt{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0;background:#fbfcff}
+  .recpt .r-name{font-weight:650;font-size:13.5px}
+  .recpt .r-meta{color:var(--muted);font-size:12px}
+  .scope{display:inline-block;background:var(--accent-soft);color:var(--accent);border-radius:6px;font-size:11px;padding:1px 6px;margin-right:4px}
+  input[type=text], input[type=password], select{font:inherit;padding:7px 9px;border:1px solid #b9c6dd;border-radius:8px;font-size:13.5px;background:#fff;max-width:100%}
+  input.small{width:96px}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .muted{color:var(--muted);font-size:12.5px}
+  .events{max-height:260px;overflow:auto;font-size:12.5px}
+  .events div{padding:3px 0;border-bottom:1px dashed #e3e9f4}
+  footer{max-width:1400px;margin:0 auto;padding:0 18px 40px;color:var(--muted);font-size:12px}
+  @media (max-width:760px){
+    .grid{grid-template-columns:1fr}
+    header.topbar{padding:12px 14px}
+    main{padding:14px 12px 40px}
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="logo">◈</span>WitnessSeal<span class="tag">A quiet alarm, a sealed record.</span></div>
+  <div class="chips">
+    <span class="chip" id="chip-incident">No incident yet</span>
+    <span class="chip" id="chip-net">Network: online</span>
+    <span class="chip" id="chip-pending">Outbox: 0</span>
+    <span class="chip" id="chip-clock">--:--:--</span>
+    <span class="chip"><button id="btn-reset" type="button">Reset demo</button></span>
+  </div>
+</header>
+
+<main>
+  <div class="banner info" style="margin-bottom:14px">
+    <strong>Self-contained synthetic demo.</strong> Every journey, signal, recipient and audio stub below is generated for this demo — no real person, location, recording or emergency service is involved. Suggested order: start a journey → answer the check-in → arm a discreet alert → cancel a false alarm → arm again and let the grace window run out → go offline and reconnect → verify the evidence vault → try tampering with it → open the incident report.
+  </div>
+
+  <div class="grid">
+    <!-- 1. Journey + contextual assessment -->
+    <section class="card" id="card-journey">
+      <h2><span class="step">1</span> Journey checkpoint &amp; contextual assessment</h2>
+      <p class="sub">On-device signals are combined to flag <em>possible</em> distress. A flag only suggests a discreet check-in; it is never a conclusion of wrongdoing and it never sends anything by itself.</p>
+      <div class="btnrow">
+        <button class="btn ghost" id="btn-normal" type="button">▶ Start normal journey</button>
+        <button class="btn" id="btn-distress" type="button">▶ Start simulated distress journey</button>
+      </div>
+      <div id="journey-body"><p class="muted">No checkpoint yet.</p></div>
+    </section>
+
+    <!-- 2. Discreet activation -->
+    <section class="card" id="card-activate">
+      <h2><span class="step">2</span> Discreet activation &amp; false-alarm cancellation</h2>
+      <p class="sub">The user stays in control. Choose how an alert would be armed without openly using the phone; a 15-second grace window lets the user cancel before anything leaves the device.</p>
+      <div class="btnrow">
+        <button class="btn ghost" id="btn-act-triple_tap" type="button">Triple-tap (silent gesture)</button>
+        <button class="btn ghost" id="btn-act-duress_pin" type="button">Duress PIN at lock screen</button>
+        <button class="btn ghost" id="btn-act-safe_phrase" type="button">Safe phrase (simulated on-device)</button>
+        <button class="btn ghost" id="btn-act-accessibility_shortcut" type="button">Accessibility shortcut (fallback)</button>
+      </div>
+      <div class="phone" id="phone">
+        <div class="screen-msg" id="phone-msg">Screen off</div>
+        <div class="screen-note" id="phone-note">Nothing armed.</div>
+      </div>
+      <div id="armed-body"></div>
+      <div class="row" style="margin-top:8px">
+        <label class="muted" for="cancel-pin">Cancel code</label>
+        <input class="small" id="cancel-pin" type="password" inputmode="numeric" placeholder="••••" autocomplete="off">
+        <button class="btn red small" id="btn-cancel" type="button">Cancel alarm (false alarm)</button>
+        <span class="muted">demo code: 7315 · duress PIN: 1109</span>
+      </div>
+      <div id="activate-result"></div>
+    </section>
+
+    <!-- 3. Disclosure -->
+    <section class="card" id="card-disclosure">
+      <h2><span class="step">3</span> Authorised recipients &amp; minimum disclosure</h2>
+      <p class="sub">Only the contacts the user added, each with a consent reference and its own scope. A payload contains the alert and, at most, a coarse location rounded to that recipient's grid.</p>
+      <div id="recipients"></div>
+      <h3>What each recipient would receive right now</h3>
+      <div id="disclosures"><p class="muted">Arm an incident to preview the exact payloads.</p></div>
+      <h3>Never shared</h3>
+      <ul class="plain" id="never-shared"></ul>
+    </section>
+
+    <!-- 4. Network + outbox -->
+    <section class="card" id="card-network">
+      <h2><span class="step">4</span> Connectivity &amp; delivery status</h2>
+      <p class="sub">Offline, alerts stay in an encrypted queue and are shown as pending. On reconnect the queue is synchronised in order and delivery is idempotent (one message per recipient).</p>
+      <div class="row">
+        <button class="btn teal" id="btn-network" type="button">Go offline (simulate outage)</button>
+        <button class="btn ghost" id="btn-sync" type="button">Sync now</button>
+      </div>
+      <div id="outbox"></div>
+    </section>
+
+    <!-- 5. Evidence vault -->
+    <section class="card wide" id="card-vault">
+      <h2><span class="step">5</span> Encrypted evidence vault (AES-256-GCM · SHA-256 chain · Ed25519 · Merkle anchors)</h2>
+      <p class="sub">Staged evidence is sealed in a hash chain; each record is signed and the chain head is anchored with a signed Merkle root. Any unauthorised change is detected on verification.</p>
+      <div class="row" style="margin-bottom:6px">
+        <button class="btn" id="btn-verify" type="button">Verify integrity</button>
+        <button class="btn ghost" id="btn-anchor" type="button">Sign checkpoint (anchor)</button>
+        <button class="btn ghost" id="btn-stage-note" type="button">Stage a witness note</button>
+        <button class="btn ghost" id="btn-stage-audio" type="button">Stage a synthetic audio stub</button>
+        <button class="btn ghost" id="btn-restore" type="button">Restore pristine vault</button>
+        <label class="muted" for="retention-select">Retention</label>
+        <select id="retention-select">
+          <option value="7">7 days</option>
+          <option value="30" selected>30 days</option>
+          <option value="90">90 days</option>
+        </select>
+        <button class="btn ghost small" id="btn-retention" type="button">Apply</button>
+      </div>
+      <div id="vault-banner"></div>
+      <div id="tamper-result"></div>
+      <div class="table-wrap">
+        <table class="tbl" id="vault-table">
+          <thead><tr><th>Seq</th><th>Kind</th><th>Time (KST)</th><th>Record hash</th><th>Integrity</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <h3>Simulate an unauthorised change (attacker with file access, no keys)</h3>
+      <div class="btnrow" id="tamper-buttons"></div>
+      <div id="proof-box"></div>
+    </section>
+
+    <!-- 6. Access log -->
+    <section class="card" id="card-access">
+      <h2><span class="step">6</span> Access control log</h2>
+      <p class="sub">Owner: full access. Responder: only the shared alert addressed to them. Auditor: hashes, public key and Merkle proofs only — never content. Every access attempt is appended to a hash-chained log.</p>
+      <div class="table-wrap"><table class="tbl" id="access-table"><thead><tr><th>#</th><th>Time</th><th>Actor</th><th>Action</th><th>Allowed</th></tr></thead><tbody></tbody></table></div>
+      <div class="btnrow" style="margin-top:8px">
+        <a class="btn ghost small" id="btn-report" href="/report" target="_blank" rel="noopener" style="text-decoration:none">Open incident report ↗</a>
+      </div>
+    </section>
+
+    <!-- 7. Event log -->
+    <section class="card" id="card-events">
+      <h2>Event log</h2>
+      <p class="sub">Chronology used to build the user-controlled incident report.</p>
+      <div class="events" id="events"></div>
+    </section>
+  </div>
+</main>
+<footer>
+  WitnessSeal synthetic demo · INVENTRA 2026 PS-05 · built during the hackathon window. All data synthetic; no real emergency service is contacted; the app does not covertly track anyone, does not identify alleged offenders, and does not promise a guaranteed response. An incident report is a user-controlled record, not a legal certification.
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var S = null, LAST = {};
+
+  function $(sel){ return document.querySelector(sel); }
+  function esc(s){ return String(s === null || s === undefined ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]; }); }
+  function pct(x){ return Math.round((Number(x) || 0) * 100); }
+
+  async function api(path, body){
+    var res = await fetch(path, {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(body || {})});
+    var j = await res.json();
+    if (j && j.state){ S = j.state; LAST = j; render(); }
+    return j;
+  }
+  async function refresh(){
+    var res = await fetch("/api/state");
+    var j = await res.json();
+    if (j && j.state){ S = j.state; render(); }
+  }
+
+  function badge(st){
+    var cls = "b-" + String(st || "").toLowerCase();
+    return '<span class="badge ' + cls + '">' + esc(st) + '</span>';
+  }
+
+  function render(){
+    if (!S) return;
+    renderHeader(); renderJourney(); renderActivation(); renderDisclosure();
+    renderNetwork(); renderVault(); renderAccess(); renderEvents();
+  }
+
+  function renderHeader(){
+    var ci = $("#chip-incident");
+    if (S.incident){
+      ci.textContent = "Incident " + S.incident.ref + " · " + S.incident.status_label;
+      ci.className = "chip " + (S.incident.status === "CANCELLED_FALSE_ALARM" ? "warn" : (S.incident.status === "ACKNOWLEDGED" ? "ok" : ""));
+    } else { ci.textContent = "No incident yet"; ci.className = "chip"; }
+    var cn = $("#chip-net");
+    cn.textContent = "Network: " + (S.network.online ? "online" : "OFFLINE");
+    cn.className = "chip " + (S.network.online ? "ok" : "bad");
+    var cp = $("#chip-pending");
+    var c = S.outbox.counts || {};
+    cp.textContent = "Outbox: " + (c.pending || 0) + " pending / " + (c.total || 0) + " total";
+    cp.className = "chip " + ((c.pending || 0) > 0 ? "warn" : "");
+    $("#chip-clock").textContent = S.now_text;
+    $("#btn-report").style.pointerEvents = S.incident ? "auto" : "none";
+    $("#btn-report").style.opacity = S.incident ? "1" : ".45";
+  }
+
+  function renderJourney(){
+    var box = $("#journey-body");
+    var j = S.journey;
+    if (!j){ box.innerHTML = '<p class="muted">No checkpoint yet.</p>'; return; }
+    var a = j.assessment || {};
+    var cls = a.flagged ? "hot" : "";
+    var html = "";
+    html += '<div class="banner ' + (j.kind === "distress" ? "warn" : "info") + '"><strong>' +
+            (j.kind === "distress" ? "Simulated distress" : "Normal") + " checkpoint</strong> · " + esc(j.archetype_label) +
+            ' <span class="muted">(synthetic)</span></div>';
+    html += '<div class="signals">';
+    (j.signals || []).forEach(function(s){
+      html += '<div class="signal"><span class="s-label">' + esc(s.label) + '</span><span class="s-val">' + esc(s.value) + '</span></div>';
+    });
+    html += '</div>';
+    html += '<div class="muted">Contextual distress probability: <strong>' + pct(a.probability) + '%</strong> (threshold ' + pct(S.model.threshold) + '%)</div>';
+    html += '<div class="meter ' + cls + '"><div style="width:' + pct(a.probability) + '%"></div></div>';
+    if (a.flagged){
+      html += '<div class="banner warn"><strong>Possible distress signals.</strong> ' + esc(a.prompt || "");
+      if (a.top_signals && a.top_signals.length){
+        html += '<div class="muted" style="margin-top:4px">Main contributors: ' + a.top_signals.map(function(t){ return esc(t.label) + " (+" + t.contribution + ")"; }).join(" · ") + '</div>';
+      }
+      html += '</div>';
+    } else {
+      html += '<div class="banner ok"><strong>No distress signal.</strong> Nothing is suggested and nothing is sent.</div>';
+    }
+    if (j.checkin){
+      html += '<h3>Discreet check-in</h3>';
+      if (j.checkin.status === "open"){
+        html += '<div class="banner info">“Are you OK?” — this is a check, not an alarm. Nothing has been sent.<div class="btnrow"><button class="btn teal small" id="btn-im-ok" type="button">I\'m OK — close the prompt</button><button class="btn red small" id="btn-need-help" type="button">I need help — arm an alert</button></div></div>';
+      } else if (j.checkin.status === "dismissed_ok"){
+        html += '<div class="banner ok">You answered “I\'m OK”. No alert was sent.</div>';
+      } else if (j.checkin.status === "help_requested"){
+        html += '<div class="banner warn">You answered “I need help”. An alert was armed with the check-in method.</div>';
+      }
+    }
+    box.innerHTML = html;
+    var ok = $("#btn-im-ok"); if (ok) ok.onclick = function(){ api("/api/checkin", {okay:true}); };
+    var help = $("#btn-need-help"); if (help) help.onclick = function(){ api("/api/checkin", {okay:false}); };
+  }
+
+  function renderActivation(){
+    var a = S.armed;
+    var msg = $("#phone-msg"), note = $("#phone-note");
+    var lastAct = LAST.activation;
+    if (lastAct && lastAct.decoy && lastAct.decoy.message){
+      msg.textContent = lastAct.decoy.message;
+      note.textContent = lastAct.decoy.note || "";
+    } else if (lastAct && lastAct.decoy && lastAct.decoy.note){
+      msg.textContent = "Screen off";
+      note.textContent = lastAct.decoy.note;
+    } else if (a && a.state === "armed"){
+      msg.textContent = "Armed";
+      note.textContent = "The screen looks normal. Nothing has been sent yet.";
+    } else if (a && a.state === "dispatched"){
+      msg.textContent = "Alert dispatched";
+      note.textContent = "Authorised recipients were sent the minimum necessary information.";
+    } else if (a && a.state === "cancelled"){
+      msg.textContent = "Cancelled";
+      note.textContent = "False alarm cancelled by the user. Screen back to normal.";
+    } else {
+      msg.textContent = "Screen off"; note.textContent = "Nothing armed.";
+    }
+
+    var body = $("#armed-body");
+    var html = "";
+    if (a && a.state === "armed"){
+      html += '<div class="banner warn"><strong>Armed via ' + esc(a.method_label) + '</strong> — alert leaves in <strong>' + Math.ceil(S.remaining_s) + ' s</strong> unless cancelled.<div class="btnrow"><button class="btn small" id="btn-let-expire" type="button">Let the grace window run out (advance 16 s)</button></div></div>';
+    } else if (a && a.state === "dispatched"){
+      html += '<div class="banner info">Dispatched at ' + esc(S.now_text) + ' — see the outbox below for per-recipient delivery status.</div>';
+    } else if (a && a.state === "cancelled"){
+      html += '<div class="banner ok">Cancelled as a false alarm. ' + (a.cancel_reason ? esc(a.cancel_reason) : "") + '</div>';
+    }
+    if (LAST.cancel){
+      if (LAST.cancel.ok){
+        html += '<div class="banner ok">Cancelled. ' + (LAST.cancel.cancellation_notices ? (LAST.cancel.cancellation_notices + " cancellation notice(s) queued to recipients.") : "Nothing had left the device — no message was sent.") + '</div>';
+      } else if (LAST.cancel.reason === "wrong_cancel_pin"){
+        html += '<div class="banner bad">Wrong cancel code — the alert is still armed (attempt ' + LAST.cancel.wrong_attempts + ').</div>';
+      } else {
+        html += '<div class="banner">Nothing to cancel.</div>';
+      }
+    }
+    if (LAST.ack && !LAST.ack.ok){ html += '<div class="banner">No deliverable message to acknowledge yet.</div>'; }
+    body.innerHTML = html;
+    var le = $("#btn-let-expire"); if (le) le.onclick = function(){ api("/api/advance", {seconds:16}); };
+  }
+
+  function renderDisclosure(){
+    var rbox = $("#recipients");
+    var html = "";
+    (S.recipients || []).forEach(function(r){
+      html += '<div class="recpt"><div class="r-name">' + esc(r.name) + '</div><div class="r-meta">' + esc(r.relationship) + ' · ' + esc(r.channel) + ' · consent ' + esc(r.consent_ref) + '</div><div style="margin-top:3px">';
+      (r.scopes || []).forEach(function(sc){ html += '<span class="scope">' + esc(sc) + '</span>'; });
+      if ((r.scopes || []).indexOf("coarse_location") >= 0){ html += '<span class="muted">grid: ' + esc(r.location_precision_m) + ' m</span>'; }
+      html += '</div></div>';
+    });
+    rbox.innerHTML = html;
+
+    var dbox = $("#disclosures");
+    if (!S.disclosures || !S.disclosures.length){
+      dbox.innerHTML = '<p class="muted">Start an incident (arm an alert) to preview the exact payloads.</p>';
+    } else {
+      var h = "";
+      S.disclosures.forEach(function(d){
+        if (d.skipped){ h += '<div class="recpt"><div class="r-name">' + esc(d.name) + '</div><div class="muted">skipped: ' + esc(d.reason) + '</div></div>'; return; }
+        h += '<div class="recpt"><div class="r-name">' + esc(d.name) + ' <span class="muted mono">payload ' + esc(d.payload_sha256) + '…</span></div><pre class="json">' + esc(JSON.stringify(d.payload, null, 2)) + '</pre></div>';
+      });
+      dbox.innerHTML = h;
+    }
+    $("#never-shared").innerHTML = (S.never_shared || []).map(function(x){ return "<li>" + esc(x) + "</li>"; }).join("");
+  }
+
+  function renderNetwork(){
+    var b = $("#btn-network");
+    if (S.network.online){ b.textContent = "Go offline (simulate outage)"; b.onclick = function(){ api("/api/network", {online:false}); }; }
+    else { b.textContent = "Reconnect (go online & sync)"; b.onclick = function(){ api("/api/network", {online:true}); }; }
+    $("#btn-sync").onclick = function(){ api("/api/sync", {}); };
+    $("#btn-sync").disabled = !S.network.online;
+
+    var box = $("#outbox");
+    var c = S.outbox.counts || {};
+    var h = "";
+    if ((c.total || 0) === 0){
+      h = '<p class="muted">No messages queued yet. Arm an alert and let the grace window run out.</p>';
+    } else {
+      if ((c.pending || 0) > 0){
+        h += '<div class="banner warn"><strong>' + c.pending + ' message(s) pending delivery</strong> — queued locally in encrypted form while offline; nothing is lost.</div>';
+      } else {
+        h += '<div class="banner ok">Queue drained — ' + (c.delivered || 0) + ' delivered, ' + (c.acknowledged || 0) + ' acknowledged, ' + (c.pending || 0) + ' pending.</div>';
+      }
+      h += '<div class="table-wrap"><table class="tbl"><thead><tr><th>Recipient</th><th>State</th><th>Delivered (KST)</th><th></th></tr></thead><tbody>';
+      (S.outbox.messages || []).forEach(function(m){
+        var ack = "";
+        if (m.state === "DELIVERED" || m.state === "SENT"){
+          ack = '<button class="btn ghost small" data-ack="' + esc(m.recipient_id) + '" type="button">Simulate recipient acknowledgement</button>';
+        }
+        h += '<tr><td>' + esc(m.recipient_id) + '</td><td>' + badge(m.state) + '</td><td class="mono">' + esc(m.delivered_at_text || "—") + '</td><td>' + ack + '</td></tr>';
+      });
+      h += '</tbody></table></div>';
+    }
+    box.innerHTML = h;
+    box.querySelectorAll("[data-ack]").forEach(function(btn){
+      btn.onclick = function(){ api("/api/ack", {recipient_id: btn.getAttribute("data-ack")}); };
+    });
+  }
+
+  function renderVault(){
+    var v = S.vault;
+    var ver = v.verification || {};
+    var banner = $("#vault-banner");
+    if (ver.ok){
+      banner.innerHTML = '<div class="banner ok"><strong>✓ Integrity verified</strong> — ' + ver.n_records + ' records · ' + ver.n_anchors + ' signed checkpoint(s) · Merkle root <span class="mono">' + esc(String(ver.merkle_root).slice(0, 24)) + '…</span></div>';
+    } else {
+      var pcodes = (ver.problems || []).map(function(p){ return "record " + p.seq + ": " + p.code; }).join(" · ");
+      banner.innerHTML = '<div class="banner bad"><strong>✗ Tamper detected</strong> — ' + ver.n_problems + ' problem(s): ' + esc(pcodes) + '</div>';
+    }
+    var tbody = $("#vault-table").querySelector("tbody");
+    var rows = "";
+    (v.records || []).forEach(function(r){
+      var integ = r.ok ? '<span class="badge b-ok">✓ verified</span>' : '<span class="badge b-bad">✗ ' + esc((r.problems || []).join(", ")) + '</span>';
+      rows += '<tr><td>' + r.seq + '</td><td>' + esc(r.kind) + '</td><td class="mono">' + esc(r.created_at_text) + '</td><td class="mono">' + esc(r.record_hash_short) + '…</td><td>' + integ + '</td></tr>';
+    });
+    tbody.innerHTML = rows;
+
+    var tb = $("#tamper-buttons");
+    var th = "";
+    (S.tamper_modes || []).forEach(function(t){
+      th += '<button class="btn ghost small" data-tamper="' + esc(t.mode) + '" type="button">' + esc(t.label) + '</button>';
+    });
+    tb.innerHTML = th;
+    tb.querySelectorAll("[data-tamper]").forEach(function(btn){
+      btn.onclick = function(){ LAST = {}; api("/api/tamper", {mode: btn.getAttribute("data-tamper")}); };
+    });
+
+    var tr = $("#tamper-result");
+    if (LAST.tamper){
+      var t = LAST.tamper;
+      if (t.detected){
+        var codes = (t.verification.problems || []).map(function(p){ return p.code + " (rec " + p.seq + ")"; }).slice(0, 4).join(" · ");
+        tr.innerHTML = '<div class="banner bad"><strong>Tamper detected ✓</strong> — ' + esc(t.description) + ' → <span class="mono">' + esc(codes) + '</span></div>';
+      } else {
+        tr.innerHTML = '<div class="banner warn">Tamper not detected: ' + esc(t.description) + '</div>';
+      }
+    } else { tr.innerHTML = ""; }
+
+    var pb = $("#proof-box");
+    if (LAST.verification || LAST.restore){
+      var pv = v.records && v.records.length ? null : null;
+      pb.innerHTML = '<p class="muted">Verification runs on the live chain: every record hash, Ed25519 signature, the previous-hash link and the signed Merkle anchor are re-checked. Use “Verify integrity” again after any change, or “Restore pristine vault” to continue the demo.</p>';
+    } else { pb.innerHTML = ""; }
+
+    $("#btn-verify").onclick = function(){ LAST = {}; api("/api/verify", {}); };
+    $("#btn-anchor").onclick = function(){ LAST = {}; api("/api/anchor", {}); };
+    $("#btn-restore").onclick = function(){ LAST = {}; api("/api/restore", {}); };
+    $("#btn-stage-note").onclick = function(){ LAST = {}; api("/api/stage", {kind:"witness_note"}); };
+    $("#btn-stage-audio").onclick = function(){ LAST = {}; api("/api/stage", {kind:"audio_stub"}); };
+    $("#btn-retention").onclick = function(){ api("/api/retention", {days: parseInt($("#retention-select").value, 10)}); };
+    if (S.incident){ $("#retention-select").value = String(S.incident.retention_days || 30); }
+  }
+
+  function renderAccess(){
+    var tbody = $("#access-table").querySelector("tbody");
+    var rows = "";
+    (S.access.log || []).slice().reverse().forEach(function(a){
+      rows += '<tr><td>' + a.n + '</td><td class="mono">' + esc(a.time.replace(" KST","").slice(5)) + '</td><td>' + esc(a.actor) + '</td><td>' + esc(a.action) + '</td><td>' + (a.allowed ? '<span class="badge b-ok">yes</span>' : '<span class="badge b-bad">no</span>') + '</td></tr>';
+    });
+    tbody.innerHTML = rows;
+  }
+
+  function renderEvents(){
+    var box = $("#events");
+    var h = "";
+    (S.events || []).slice().reverse().forEach(function(e){
+      h += '<div><span class="mono muted">' + esc(e.time.replace(" KST","").slice(5)) + '</span> <strong>' + esc(e.type) + '</strong> — ' + esc(e.detail) + '</div>';
+    });
+    box.innerHTML = h || '<p class="muted">No events yet.</p>';
+  }
+
+  function wire(){
+    $("#btn-normal").onclick = function(){ LAST = {}; api("/api/journey", {kind:"normal"}); };
+    $("#btn-distress").onclick = function(){ LAST = {}; api("/api/journey", {kind:"distress"}); };
+    ["triple_tap","duress_pin","safe_phrase","accessibility_shortcut"].forEach(function(m){
+      $("#btn-act-" + m).onclick = function(){ LAST = {}; api("/api/activate", {method:m}); };
+    });
+    $("#btn-cancel").onclick = function(){ api("/api/cancel", {pin: $("#cancel-pin").value}); };
+    $("#btn-reset").onclick = function(){ LAST = {}; api("/api/reset", {}); };
+  }
+
+  wire(); refresh();
+})();
+</script>
+</body>
+</html>

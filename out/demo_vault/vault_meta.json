@@ -1,0 +1,21 @@
+{
+ "format": "witnessseal-vault-v1",
+ "salt": "wQm5bPbtb98mZBdpaiMZgA==",
+ "kdf": {
+  "n": 16384,
+  "r": 8,
+  "p": 1
+ },
+ "wrapped_dek": {
+  "context": "witnessseal-dek-v1",
+  "nonce": "w2ldnOb49E+c/Eln",
+  "ciphertext": "7x8zw+TWttroyhSkYJrUrrzdUNcMBHJXycfr43VQL8ossaF0eiQPfKZueBJsvR+J"
+ },
+ "wrapped_signing_key": {
+  "context": "witnessseal-sign-v1",
+  "nonce": "4gi/fFwq2XlcQDwm",
+  "ciphertext": "6MMzeQebIjjlt541hp6m0xi4U4HsV9NZ0NMq7x9LES2AV3AnYuDpijMss5YNhTJT"
+ },
+ "public_key": "3759e2e04ee22c37cefb13415ef0e2929e6742bc6bdb8273e4a4fed035e8d47d",
+ "key_fpr": "5c79a072f6aeb274"
+}

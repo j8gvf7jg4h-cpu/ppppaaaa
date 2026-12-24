@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+*.egg-info/
+.DS_Store
+# keep out/ and charts/ (they are referenced by the docs) but ignore local scratch
+*.tmp
